@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Ultimate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #CD853F 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(160, 82, 45, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .game-container {
+            background: #F5F5DC;
+            background-image: 
+                linear-gradient(90deg, #E6E6FA 1px, transparent 1px),
+                linear-gradient(#E6E6FA 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 3px solid #8B4513;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 
+                0 0 0 1px #D2691E,
+                5px 5px 15px rgba(0, 0, 0, 0.3),
+                inset 0 0 20px rgba(139, 69, 19, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            height: 3px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 8px,
+                #FF6347 8px,
+                #FF6347 10px
+            );
+        }
+
+        .game-container::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 40px;
+            width: 3px;
+            bottom: 15px;
+            background: #FF6347;
+        }
+
+        h1 {
+            color: #2F4F4F;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(139, 69, 19, 0.3);
+            position: relative;
+            z-index: 2;
+            font-weight: bold;
+            text-decoration: underline;
+            text-decoration-color: #8B4513;
+        }
+
+        .game-modes {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            background: #F5F5DC;
+            color: #8B4513;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 2px 2px 4px rgba(139, 69, 19, 0.3);
+            font-family: 'Courier New', monospace;
+            position: relative;
+            transform: rotate(-1deg);
+        }
+
+        .mode-btn:nth-child(2) {
+            transform: rotate(1deg);
+        }
+
+        .mode-btn:hover {
+            transform: rotate(0deg) translateY(-2px);
+            box-shadow: 3px 3px 8px rgba(139, 69, 19, 0.4);
+            background: #FFFACD;
+        }
+
+        .mode-btn.active {
+            background: #8B4513;
+            color: #F5F5DC;
+            box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-info {
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .current-player {
+            font-size: 1.3rem;
+            color: #2F4F4F;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-style: italic;
+            text-decoration: underline;
+            text-decoration-style: wavy;
+            text-decoration-color: #8B4513;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(139, 69, 19, 0.1);
+            border: 2px dashed #8B4513;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #8B4513;
+            margin-bottom: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2F4F4F;
+            border: 1px solid #8B4513;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            background: #FFFACD;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 0 auto 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: #FFFEF7;
+            border: 2px solid #8B4513;
+            border-radius: 4px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                inset 1px 1px 3px rgba(139, 69, 19, 0.2),
+                2px 2px 4px rgba(139, 69, 19, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(90deg, rgba(139, 69, 19, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(139, 69, 19, 0.05) 1px, transparent 1px);
+            background-size: 8px 8px;
+            pointer-events: none;
+        }
+
+        .cell:hover:not(.taken) {
+            transform: translateY(-2px);
+            box-shadow: 
+                inset 1px 1px 3px rgba(139, 69, 19, 0.2),
+                3px 3px 8px rgba(139, 69, 19, 0.4);
+            background: #FFFFF0;
+            border-color: #A0522D;
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #DC143C;
+            background: #FFE4E1;
+            text-shadow: 1px 1px 2px rgba(220, 20, 60, 0.3);
+        }
+
+        .cell.o {
+            color: #4169E1;
+            background: #E6F3FF;
+            text-shadow: 1px 1px 2px rgba(65, 105, 225, 0.3);
+        }
+
+        .cell.winning {
+            animation: pulse 0.6s ease-in-out;
+            background: #FFD700 !important;
+            color: #8B4513 !important;
+            border-color: #DAA520 !important;
+            text-shadow: 1px 1px 2px rgba(139, 69, 19, 0.5) !important;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .cell.appear {
+            animation: appear 0.5s ease-out;
+        }
+
+        @keyframes appear {
+            0% {
+                transform: scale(0) rotate(180deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .reset-btn {
+            background: #F5F5DC;
+            color: #8B4513;
+            box-shadow: 2px 2px 4px rgba(139, 69, 19, 0.3);
+            transform: rotate(-1deg);
+        }
+
+        .reset-btn:hover {
+            transform: rotate(0deg) translateY(-2px);
+            box-shadow: 3px 3px 8px rgba(139, 69, 19, 0.4);
+            background: #FFFACD;
+        }
+
+        .new-game-btn {
+            background: #8B4513;
+            color: #F5F5DC;
+            box-shadow: 2px 2px 4px rgba(139, 69, 19, 0.3);
+            transform: rotate(1deg);
+        }
+
+        .new-game-btn:hover {
+            transform: rotate(0deg) translateY(-2px);
+            box-shadow: 3px 3px 8px rgba(139, 69, 19, 0.4);
+            background: #A0522D;
+        }
+
+        .game-status {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-height: 30px;
+            position: relative;
+            z-index: 2;
+            font-style: italic;
+        }
+
+        .status-win {
+            color: #228B22;
+            animation: celebrate 1s ease-in-out;
+            text-decoration: underline;
+            text-decoration-style: wavy;
+        }
+
+        .status-draw {
+            color: #FF8C00;
+            text-decoration: underline;
+            text-decoration-style: double;
+        }
+
+        .status-playing {
+            color: #2F4F4F;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1) rotate(-2deg); }
+            75% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        .difficulty-selector {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .difficulty-selector select {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #8B4513;
+            background: #F5F5DC;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            color: #8B4513;
+        }
+
+        .difficulty-selector select:focus {
+            outline: none;
+            border-color: #A0522D;
+            box-shadow: 0 0 8px rgba(139, 69, 19, 0.3);
+            background: #FFFACD;
+        }
+
+        .thinking {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cell {
+                font-size: 2rem;
+            }
+            
+            .game-modes {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>📝 Tic-Tac-Toe </h1>
+        
+        <div class="game-modes">
+            <button class="mode-btn active" data-mode="pvp">Player vs Player</button>
+            <button class="mode-btn" data-mode="pvc">Player vs Computer</button>
+        </div>
+
+        <div class="difficulty-selector" style="display: none;">
+            <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+
+        <div class="game-info">
+            <div class="current-player">Player X's Turn</div>
+            <div class="score-board">
+                <div class="score-item">
+                    <div class="score-label">Player X</div>
+                    <div class="score-value" id="scoreX">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Draws</div>
+                    <div class="score-value" id="scoreDraw">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Player O</div>
+                    <div class="score-value" id="scoreO">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-board" id="gameBoard">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+
+        <div class="controls">
+            <button class="btn reset-btn" id="resetBtn">Reset Game</button>
+            <button class="btn new-game-btn" id="newGameBtn">New Round</button>
+        </div>
+
+        <div class="game-status" id="gameStatus"></div>
+    </div>
+
+    <script>
+        class TicTacToeGame {
+            constructor() {
+                this.board = Array(9).fill('');
+                this.currentPlayer = 'X';
+                this.gameMode = 'pvp';
+                this.difficulty = 'medium';
+                this.gameActive = true;
+                this.scores = { X: 0, O: 0, draw: 0 };
+                this.isThinking = false;
+                
+                this.winPatterns = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                    [0, 4, 8], [2, 4, 6] // diagonals
+                ];
+                
+                this.initializeGame();
+            }
+
+            initializeGame() {
+                this.bindEvents();
+                this.updateDisplay();
+            }
+
+            bindEvents() {
+                // Cell clicks
+                document.querySelectorAll('.cell').forEach(cell => {
+                    cell.addEventListener('click', (e) => this.handleCellClick(e));
+                });
+
+                // Mode buttons
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.switchMode(e));
+                });
+
+                // Control buttons
+                document.getElementById('resetBtn').addEventListener('click', () => this.resetGame());
+                document.getElementById('newGameBtn').addEventListener('click', () => this.newRound());
+                
+                // Difficulty selector
+                document.getElementById('difficulty').addEventListener('change', (e) => {
+                    this.difficulty = e.target.value;
+                });
+            }
+
+            handleCellClick(e) {
+                const index = parseInt(e.target.dataset.index);
+                
+                if (this.board[index] || !this.gameActive || this.isThinking) return;
+                
+                this.makeMove(index, this.currentPlayer);
+                
+                if (this.gameMode === 'pvc' && this.gameActive && this.currentPlayer === 'O') {
+                    this.computerMove();
+                }
+            }
+
+            makeMove(index, player) {
+                this.board[index] = player;
+                const cell = document.querySelector(`[data-index="${index}"]`);
+                cell.textContent = player;
+                cell.classList.add(player.toLowerCase(), 'taken', 'appear');
+                
+                if (this.checkWin(player)) {
+                    this.endGame(player);
+                } else if (this.board.every(cell => cell)) {
+                    this.endGame('draw');
+                } else {
+                    this.currentPlayer = this.currentPlayer === 'X' ? 'O' : 'X';
+                    this.updateDisplay();
+                }
+            }
+
+            async computerMove() {
+                if (!this.gameActive) return;
+                
+                this.isThinking = true;
+                document.getElementById('gameBoard').classList.add('thinking');
+                document.querySelector('.current-player').textContent = 'Computer is thinking...';
+                
+                // Add realistic thinking delay
+                await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 1200));
+                
+                const move = this.getBestMove();
+                if (move !== -1) {
+                    this.makeMove(move, 'O');
+                }
+                
+                this.isThinking = false;
+                document.getElementById('gameBoard').classList.remove('thinking');
+            }
+
+            getBestMove() {
+                const availableMoves = this.board
+                    .map((cell, index) => cell === '' ? index : null)
+                    .filter(index => index !== null);
+                
+                if (availableMoves.length === 0) return -1;
+                
+                switch (this.difficulty) {
+                    case 'easy':
+                        return this.getRandomMove(availableMoves);
+                    case 'medium':
+                        return Math.random() < 0.7 ? this.getBestMoveMinMax() : this.getRandomMove(availableMoves);
+                    case 'hard':
+                        return this.getBestMoveMinMax();
+                    default:
+                        return this.getRandomMove(availableMoves);
+                }
+            }
+
+            getRandomMove(availableMoves) {
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+
+            getBestMoveMinMax() {
+                let bestScore = -Infinity;
+                let bestMove = -1;
+                
+                for (let i = 0; i < 9; i++) {
+                    if (this.board[i] === '') {
+                        this.board[i] = 'O';
+                        const score = this.minimax(this.board, 0, false);
+                        this.board[i] = '';
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = i;
+                        }
+                    }
+                }
+                
+                return bestMove;
+            }
+
+            minimax(board, depth, isMaximizing) {
+                const winner = this.checkWinForBoard(board);
+                
+                if (winner === 'O') return 10 - depth;
+                if (winner === 'X') return depth - 10;
+                if (board.every(cell => cell)) return 0;
+                
+                if (isMaximizing) {
+                    let bestScore = -Infinity;
+                    for (let i = 0; i < 9; i++) {
+                        if (board[i] === '') {
+                            board[i] = 'O';
+                            const score = this.minimax(board, depth + 1, false);
+                            board[i] = '';
+                            bestScore = Math.max(score, bestScore);
+                        }
+                    }
+                    return bestScore;
+                } else {
+                    let bestScore = Infinity;
+                    for (let i = 0; i < 9; i++) {
+                        if (board[i] === '') {
+                            board[i] = 'X';
+                            const score = this.minimax(board, depth + 1, true);
+                            board[i] = '';
+                            bestScore = Math.min(score, bestScore);
+                        }
+                    }
+                    return bestScore;
+                }
+            }
+
+            checkWin(player) {
+                return this.winPatterns.some(pattern => {
+                    const isWin = pattern.every(index => this.board[index] === player);
+                    if (isWin) {
+                        pattern.forEach(index => {
+                            document.querySelector(`[data-index="${index}"]`).classList.add('winning');
+                        });
+                    }
+                    return isWin;
+                });
+            }
+
+            checkWinForBoard(board) {
+                for (const pattern of this.winPatterns) {
+                    const [a, b, c] = pattern;
+                    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                        return board[a];
+                    }
+                }
+                return null;
+            }
+
+            endGame(winner) {
+                this.gameActive = false;
+                const statusElement = document.getElementById('gameStatus');
+                
+                if (winner === 'draw') {
+                    statusElement.textContent = "It's a Draw! 🤝";
+                    statusElement.className = 'game-status status-draw';
+                    this.scores.draw++;
+                } else {
+                    const playerName = this.gameMode === 'pvc' && winner === 'O' ? 'Computer' : `Player ${winner}`;
+                    statusElement.textContent = `🎉 ${playerName} Wins!`;
+                    statusElement.className = 'game-status status-win';
+                    this.scores[winner]++;
+                }
+                
+                this.updateScores();
+            }
+
+            switchMode(e) {
+                document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                this.gameMode = e.target.dataset.mode;
+                const difficultySelector = document.querySelector('.difficulty-selector');
+                
+                if (this.gameMode === 'pvc') {
+                    difficultySelector.style.display = 'block';
+                    document.querySelector('.score-board .score-item:last-child .score-label').textContent = 'Computer';
+                } else {
+                    difficultySelector.style.display = 'none';
+                    document.querySelector('.score-board .score-item:last-child .score-label').textContent = 'Player O';
+                }
+                
+                this.resetGame();
+            }
+
+            newRound() {
+                this.board = Array(9).fill('');
+                this.currentPlayer = 'X';
+                this.gameActive = true;
+                this.isThinking = false;
+                
+                document.querySelectorAll('.cell').forEach(cell => {
+                    cell.textContent = '';
+                    cell.classList.remove('x', 'o', 'taken', 'winning', 'appear');
+                });
+                
+                document.getElementById('gameBoard').classList.remove('thinking');
+                document.getElementById('gameStatus').textContent = '';
+                this.updateDisplay();
+            }
+
+            resetGame() {
+                this.newRound();
+                this.scores = { X: 0, O: 0, draw: 0 };
+                this.updateScores();
+            }
+
+            updateDisplay() {
+                const playerLabel = this.gameMode === 'pvc' && this.currentPlayer === 'O' ? 'Computer' : `Player ${this.currentPlayer}`;
+                document.querySelector('.current-player').textContent = this.gameActive ? `${playerLabel}'s Turn` : '';
+            }
+
+            updateScores() {
+                document.getElementById('scoreX').textContent = this.scores.X;
+                document.getElementById('scoreO').textContent = this.scores.O;
+                document.getElementById('scoreDraw').textContent = this.scores.draw;
+            }
+        }
+
+        // Initialize the game when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new TicTacToeGame();
+        });
+    </script>
+</body>
+</html>
